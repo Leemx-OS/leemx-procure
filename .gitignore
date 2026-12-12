@@ -3,3 +3,6 @@ data/
 .env
 *.sqlite*
 .DS_Store
+
+dist/
+.vercel/

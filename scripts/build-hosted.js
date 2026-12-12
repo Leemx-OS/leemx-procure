@@ -1,0 +1,15 @@
+import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+mkdirSync('dist',{recursive:true});
+const original=read('public/app.js');
+const a=original.indexOf('async function api('),b=original.indexOf('function flash(',a);
+if(a<0||b<a)throw new Error('Unexpected UI source');
+const adapter=read('hosted/adapter.js');
+writeFileSync('dist/app.js',original.slice(0,a)+adapter+'\n'+original.slice(b));
+let html=read('public/index.html');
+const start=html.indexOf('<form id="signin">'),end=html.indexOf('</form>',start);
+if(start<0||end<start)throw new Error('Unexpected login markup');
+html=html.slice(0,start)+`<form id="signin"><label>Demo role<select name="email"><option value="employee">Employee · Operations</option><option value="manager">Manager · Operations</option><option value="finance">Finance</option><option value="design">Employee · Design</option><option value="design-manager">Manager · Design</option></select></label><button type="submit" class="primary">Open demo workspace →</button></form>`+html.slice(end+7);
+html=html.replace('Sign in to your workspace','Explore the demo workspace').replace('Explore the fictional organization with one of the demo roles.','Choose any fictional role. Switch roles by signing out. No account or password is required.').replace(/<div class="role-buttons">.*?<\/div>/s,'<button id="reset-demo" type="button">Reset demo data</button>').replace('Choose a role to populate the form, then sign in.','Up to 20 changes per browser tab. Sign out to switch roles or reset your sample data.').replace('Local demo only. Do not enter personal or company information.','Public sandbox. Use fictional information only. History is held in your browser tab and replayed on the server. Dates are reconstructed.').replace('DEMO WORKSPACE','PUBLIC SANDBOX').replace('Fictional data. No actual purchases.','Fictional data. Simulated roles. No actual purchases.').replace('Activity history','Activity history (reconstructed demo timestamps)').replace('Independent portfolio project · v0.1','Independent portfolio project · public sandbox').replace('</head>','<meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:title" content="Procure | LEEMX Studio"><meta property="og:description" content="Interactive procurement and budget approval portfolio demonstration."></head>');
+writeFileSync('dist/index.html',html);
+copyFileSync('public/style.css','dist/style.css');
